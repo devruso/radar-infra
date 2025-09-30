@@ -1,0 +1,52 @@
+# Configuração do Prometheus para monitoramento do sistema Radar
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files: []
+
+scrape_configs:
+  # Self monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Radar WebAPI (Spring Boot Actuator)
+  - job_name: 'radar-webapi'
+    static_configs:
+      - targets: ['radar-webapi:8080']
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 30s
+
+  # Radar WebScrapping (Custom metrics)
+  - job_name: 'radar-webscrapping'
+    static_configs:
+      - targets: ['radar-webscrapping:9090']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Redis Exporter
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # MySQL Exporter
+  - job_name: 'mysql'
+    static_configs:
+      - targets: ['mysql:3306']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Node Exporter (system metrics)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['host.docker.internal:9100']
+    scrape_interval: 30s
+
+# Alerting rules (opcional)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
